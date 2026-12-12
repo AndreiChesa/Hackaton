@@ -86,7 +86,7 @@ Write code a tired teammate can read at 3 a.m. during the hackathon.
 - Plain code over clever code. No abstractions, interfaces or generics until a second real use needs them.
 - Constants and thresholds live in one place with a clear name, not as magic numbers.
 - Follow the patterns already in the repository before inventing new ones.
-- User-facing text is Romanian, supportive, and never shaming. No addiction or detox wording.
+- User-facing text is English, supportive, and never shaming. No addiction or detox wording.
 
 ## Working as an agent
 
