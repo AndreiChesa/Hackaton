@@ -14,7 +14,8 @@ A JSON object the backend builds from the week's aggregates:
 - "baseline_minutes": the user's usual minutes for the same number of days
 - "minutes_reclaimed": minutes below the usual, already computed; 0 means not fewer than usual
 - "busiest_hours": up to 3 hours with the most minutes, each with its calendar day, e.g. {"day": "joi", "hour": "21:00", "minutes": 45}
-- "budget_start_minutes", "budget_end_minutes": the user's own daily limit at the start and the end of the week, or null when it is off
+- "budget_minutes": the user's own daily limit on those apps, or null when it is off
+- "average_minutes_per_day": "week_minutes" divided by "days_counted", already computed
 
 TASK
 Write a short review in this order: first the check-in and the tasks done, then the minutes, then one small step for next week.
