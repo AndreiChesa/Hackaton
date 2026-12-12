@@ -7,6 +7,10 @@ from main import app
 KEY = {"X-API-Key": "test-key"}
 
 
+def test_root(client):
+    assert client.get("/").json()["status"] == "ok"
+
+
 def test_health(client):
     assert client.get("/health").json() == {"status": "healthy"}
 
