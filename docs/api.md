@@ -66,7 +66,8 @@ The reviewed example responses are in `docs/samples/`, for the app's cache and t
 
 #### `POST /api/suggestions` · live
 
-Three short activities from the user's interests, doable without a phone, that fit the time available.
+Three short, generic tasks built from the user's interests, worded the way a person writes their own to-do
+list ("Workout", "Play guitar", "Research nutrition"), doable without a phone, that fit the time available.
 The Tasks tab offers them with one tap (Android #12).
 
 Request:
@@ -85,25 +86,27 @@ Response `200`:
 | Field | Type | Limits | Notes |
 |---|---|---|---|
 | `suggestions` | list | exactly 3 items | |
-| `suggestions[].title` | string | 1 to 60 chars | Starts with a verb |
+| `suggestions[].title` | string | 1 to 60 chars | Plain to-do wording, usually 2 to 5 words: a verb or a bare activity like "Workout". No technique, place or benefit |
 | `suggestions[].duration_minutes` | integer | 5 to `available_minutes` | |
-| `suggestions[].description` | string | 1 to 120 chars | One sentence |
+| `suggestions[].description` | string | 1 to 120 chars | One short, neutral sentence, never a how-to, e.g. "Any way you like." |
 | `source` | `ai` \| `fallback` | | |
 
-The fallback template offers three simple offline activities and keeps `duration_minutes` between 5 and
-`available_minutes`, so with `available_minutes` = 5 every suggestion is exactly 5 minutes.
+A model answer with a title over 5 words or 40 characters, or a description over 80 characters, is
+replaced by the fallback template, so wordy suggestions never reach the app. The template picks tasks
+for the interests it knows (up to two "do" tasks and one "learn" task, e.g. "Workout", "Read 10 pages",
+"Learn a new song"), "Learn more about <interest>" for a short, plain interest it does not know, and
+fills the rest with "Go for a walk", "Read 10 pages" and "Stretch". It keeps `duration_minutes` a multiple
+of 5 between 5 and `available_minutes`, so with `available_minutes` = 5 every suggestion is exactly 5 minutes.
 
 Example: [`docs/samples/suggestions.json`](samples/suggestions.json)
 
 ```json
 {
   "suggestions": [
-    { "title": "Read 10 pages of the book you started", "duration_minutes": 15,
-      "description": "Make a cup of tea, leave your phone in another room and enjoy a few pages." },
-    { "title": "Play your favorite song on guitar", "duration_minutes": 20,
-      "description": "Tune up and play something you already know, just for fun." },
-    { "title": "Do a short round of stretching", "duration_minutes": 10,
-      "description": "Put on a song you like and stretch gently, at your own pace." }
+    { "title": "Workout", "duration_minutes": 20, "description": "Any way you like." },
+    { "title": "Play guitar", "duration_minutes": 15, "description": "Anything you already know." },
+    { "title": "Read about strength training", "duration_minutes": 10,
+      "description": "Pick one thing you are curious about." }
   ],
   "source": "ai"
 }
@@ -171,7 +174,8 @@ Response `200`:
 | `source` | `ai` \| `fallback` | | |
 
 The fallback template writes `summary`, `grid_insight` and `suggestion` from the numbers, and 1 to 3
-`plans` from the busiest hours with a task title when there is one, or a simple offline activity, e.g.
+`plans` from the busiest hours with a task title when there is one, or a plain activity ("I go for a walk",
+"I read 10 pages", "I stretch"), e.g.
 "If it is Thursday at 21:00, then I choose “Read 10 pages”." With no busiest hour (a grid of zeros), the
 cue is "If I feel like picking up my phone", in the model's answer and in the template.
 
@@ -189,7 +193,7 @@ Example: [`docs/samples/weekly-review.json`](samples/weekly-review.json), the an
   },
   "plans": [
     "If it is Thursday at 21:00, then I read 10 pages.",
-    "If it is Saturday at 13:00, then I go for a short walk."
+    "If it is Saturday at 13:00, then I go for a walk."
   ],
   "source": "ai"
 }
