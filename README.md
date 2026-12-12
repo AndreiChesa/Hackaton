@@ -65,7 +65,7 @@ CI runs the same tests on every pull request and every push to `main`; failing t
 
 - `API_KEY` se setează în App Service → **Settings → Environment variables**.
 - `LLM_API_KEY` goes in the same place. `LLM_MODEL` is optional; set it only to change the model.
-- Keep a single instance and the single uvicorn process below.
+- Keep a single instance and the single uvicorn process below: the limit on Gemini calls per minute is counted in memory.
 - Startup command (App Service → Configuration → General settings):
   `python -m uvicorn main:app --host 0.0.0.0 --port 8000`
 
