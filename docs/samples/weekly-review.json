@@ -1,14 +1,14 @@
 {
-  "summary": "Ai bifat 9 activități săptămâna asta și ți-a fost ușor să te concentrezi. Ți-ai ales un plan clar pentru joi seara: să citești 10 pagini la 21:00. Au fost și două seri în care te-ai culcat mai târziu, iar asta e în regulă.",
-  "grid_insight": "Cele mai multe minute pe aplicații au fost joi, între 21:00 și 23:00. Per total, ai recâștigat 100 de minute față de o săptămână obișnuită.",
+  "summary": "You completed 9 tasks this week and found it easy to focus. You picked a clear plan for Thursday evening: reading 10 pages at 21:00. Two evenings ran later than planned, and that is okay.",
+  "grid_insight": "Most app minutes were on Thursday, between 21:00 and 23:00. Overall, you reclaimed 100 minutes compared with a usual week.",
   "minutes_reclaimed": 100,
   "suggestion": {
-    "text": "Păstrează planul de joi și încearcă unul nou pentru sâmbătă la prânz.",
-    "reason": "Sâmbătă la 13:00 e al doilea interval plin, iar planul de joi îți dă deja un punct de plecare."
+    "text": "Keep your Thursday plan and try a new one for Saturday at lunchtime.",
+    "reason": "Saturday at 13:00 is the second busiest slot, and your Thursday plan already gives you a starting point."
   },
   "plans": [
-    "Dacă e joi la 21:00, atunci citesc 10 pagini.",
-    "Dacă e sâmbătă la 13:00, atunci ies la o plimbare scurtă."
+    "If it is Thursday at 21:00, then I read 10 pages.",
+    "If it is Saturday at 13:00, then I go for a short walk."
   ],
   "source": "ai"
 }

@@ -21,10 +21,10 @@ events, screen-time samples, stats, demo controls, streak, points) are gone: see
 - **Anonymous**: no accounts. The AI endpoints get no user id and no install id, only aggregates:
   interests, counts and minutes per weekday-hour bucket. Never raw usage events, never location.
 - **JSON**: `snake_case` keys. Times are ISO 8601 UTC with `Z` (`2026-12-12T09:30:00Z`).
-- **Errors**: app errors are `{"detail": {"code": "<machine_code>", "message": "<Romanian text>"}}`.
+- **Errors**: app errors are `{"detail": {"code": "<machine_code>", "message": "<English text>"}}`.
   Branch on `code`, show `message` to the user. Request validation errors are FastAPI's default
   `422 {"detail": [...]}`.
-- **Text**: every user-facing string the API returns is Romanian, short and supportive. No health advice,
+- **Text**: every user-facing string the API returns is English, short and supportive. No health advice,
   diagnosis, clinical language, shaming, or addiction or detox wording.
 
 ## Endpoints
@@ -49,7 +49,7 @@ curl -H "X-API-Key: $API_KEY" $BASE/api/ping
 
 ### AI endpoints
 
-`POST /api/suggestions` and `POST /api/weekly-review` turn aggregates into Romanian text with Gemini.
+`POST /api/suggestions` and `POST /api/weekly-review` turn aggregates into English text with Gemini.
 Both:
 
 - **Store nothing.** Each request is answered and forgotten.
@@ -77,7 +77,7 @@ Request:
 | `available_minutes` | integer | 5 to 120 | Time the user has now |
 
 ```json
-{ "interests": ["sală", "citit", "chitară"], "available_minutes": 20 }
+{ "interests": ["gym", "reading", "guitar"], "available_minutes": 20 }
 ```
 
 Response `200`:
@@ -98,12 +98,12 @@ Example: [`docs/samples/suggestions.json`](samples/suggestions.json)
 ```json
 {
   "suggestions": [
-    { "title": "Citește 10 pagini din cartea începută", "duration_minutes": 15,
-      "description": "Fă-ți un ceai, lasă telefonul în altă cameră și bucură-te de câteva pagini." },
-    { "title": "Cântă la chitară piesa ta preferată", "duration_minutes": 20,
-      "description": "Acordează chitara și cântă ceva ce știi deja, doar de plăcere." },
-    { "title": "Fă o rundă scurtă de stretching", "duration_minutes": 10,
-      "description": "Pune o melodie care îți place și întinde-te ușor, în ritmul tău." }
+    { "title": "Read 10 pages of the book you started", "duration_minutes": 15,
+      "description": "Make a cup of tea, leave your phone in another room and enjoy a few pages." },
+    { "title": "Play your favorite song on guitar", "duration_minutes": 20,
+      "description": "Tune up and play something you already know, just for fun." },
+    { "title": "Do a short round of stretching", "duration_minutes": 10,
+      "description": "Put on a song you like and stretch gently, at your own pace." }
   ],
   "source": "ai"
 }
@@ -120,11 +120,11 @@ Request:
 
 | Field | Type | Limits | Notes |
 |---|---|---|---|
-| `checkin.felt_control` | integer | 1 to 5 | "Cât de mult ai simțit că tu decizi cât stai pe telefon?" 1 = deloc, 5 = complet |
-| `checkin.focus` | integer | 1 to 5 | "Cât de ușor ți-a fost să te concentrezi pe ce ți-ai propus?" 1 = foarte greu, 5 = foarte ușor |
-| `checkin.nights_sleep_delayed` | integer | 0 to 7 | "În câte seri ai amânat somnul din cauza telefonului?" |
-| `checkin.week_mood` | integer | 1 to 5 | "Cum a fost săptămâna ta, per total?" 1 = grea, 5 = foarte bună |
-| `checkin.offline_satisfaction` | integer | 1 to 5 | "Cât de mulțumit ești de timpul petrecut fără telefon?" 1 = deloc, 5 = foarte |
+| `checkin.felt_control` | integer | 1 to 5 | "How much did you feel in charge of how long you spent on your phone?" 1 = not at all, 5 = completely |
+| `checkin.focus` | integer | 1 to 5 | "How easy was it to focus on what you planned?" 1 = very hard, 5 = very easy |
+| `checkin.nights_sleep_delayed` | integer | 0 to 7 | "On how many evenings did your phone push back your bedtime?" |
+| `checkin.week_mood` | integer | 1 to 5 | "How was your week overall?" 1 = hard, 5 = very good |
+| `checkin.offline_satisfaction` | integer | 1 to 5 | "How happy are you with your time away from your phone?" 1 = not at all, 5 = very |
 | `tasks_done` | integer | 0 to 500 | Tasks completed this week |
 | `tagged_minutes_by_hour` | 7 lists of 24 integers | each 0 to 60 | Minutes on tagged apps this week. Outer index 0 = Monday ... 6 = Sunday, inner index = local clock hour. A day runs from 04:00 to 03:59, like the app's usage day, so 00:00 to 03:59 count toward the previous weekday. Days outside `days_counted` are 0, even if the phone has older usage history. The app caps each cell at 60 (the hour repeated when daylight saving time ends) |
 | `baseline_minutes_per_day` | integer | 0 to 1440 | Measured baseline on tagged apps |
@@ -153,8 +153,8 @@ not part of the request yet.
   "baseline_minutes_per_day": 120,
   "days_counted": 7,
   "budget_minutes": 110,
-  "last_plan": "Dacă e joi la 21:00, atunci citesc 10 pagini.",
-  "task_titles": ["Citește 10 pagini", "Plimbare scurtă"]
+  "last_plan": "If it is Thursday at 21:00, then I read 10 pages.",
+  "task_titles": ["Read 10 pages", "Short walk"]
 }
 ```
 
@@ -167,29 +167,29 @@ Response `200`:
 | `minutes_reclaimed` | integer | 0 or more | `max(0, baseline_minutes_per_day × days_counted − sum of the grid)`, computed in code, not by the model |
 | `suggestion.text` | string | 1 to 120 chars | One small step for next week |
 | `suggestion.reason` | string | 1 to 160 chars | Why, from the week's numbers |
-| `plans` | list of string | 1 to 3 items, each 1 to 120 chars | If-then plans for next week in the form "Dacă ..., atunci ...", built from the busiest hours and `task_titles`. The user picks one, and the app sends it back as `last_plan` the next week |
+| `plans` | list of string | 1 to 3 items, each 1 to 120 chars | If-then plans for next week in the form "If ..., then ...", built from the busiest hours and `task_titles`. The user picks one, and the app sends it back as `last_plan` the next week |
 | `source` | `ai` \| `fallback` | | |
 
 The fallback template writes `summary`, `grid_insight` and `suggestion` from the numbers, and 1 to 3
 `plans` from the busiest hours with a task title when there is one, or a simple offline activity, e.g.
-"Dacă e joi la 21:00, atunci aleg „Citește 10 pagini”." With no busiest hour (a grid of zeros), the
-cue is "Dacă simt nevoia să iau telefonul", in the model's answer and in the template.
+"If it is Thursday at 21:00, then I choose “Read 10 pages”." With no busiest hour (a grid of zeros), the
+cue is "If I feel like picking up my phone", in the model's answer and in the template.
 
 Example: [`docs/samples/weekly-review.json`](samples/weekly-review.json), the answer to the request above
 (840 − 740 = 100 minutes reclaimed)
 
 ```json
 {
-  "summary": "Ai bifat 9 activități săptămâna asta și ți-a fost ușor să te concentrezi. Ți-ai ales un plan clar pentru joi seara: să citești 10 pagini la 21:00. Au fost și două seri în care te-ai culcat mai târziu, iar asta e în regulă.",
-  "grid_insight": "Cele mai multe minute pe aplicații au fost joi, între 21:00 și 23:00. Per total, ai recâștigat 100 de minute față de o săptămână obișnuită.",
+  "summary": "You completed 9 tasks this week and found it easy to focus. You picked a clear plan for Thursday evening: reading 10 pages at 21:00. Two evenings ran later than planned, and that is okay.",
+  "grid_insight": "Most app minutes were on Thursday, between 21:00 and 23:00. Overall, you reclaimed 100 minutes compared with a usual week.",
   "minutes_reclaimed": 100,
   "suggestion": {
-    "text": "Păstrează planul de joi și încearcă unul nou pentru sâmbătă la prânz.",
-    "reason": "Sâmbătă la 13:00 e al doilea interval plin, iar planul de joi îți dă deja un punct de plecare."
+    "text": "Keep your Thursday plan and try a new one for Saturday at lunchtime.",
+    "reason": "Saturday at 13:00 is the second busiest slot, and your Thursday plan already gives you a starting point."
   },
   "plans": [
-    "Dacă e joi la 21:00, atunci citesc 10 pagini.",
-    "Dacă e sâmbătă la 13:00, atunci ies la o plimbare scurtă."
+    "If it is Thursday at 21:00, then I read 10 pages.",
+    "If it is Saturday at 13:00, then I go for a short walk."
   ],
   "source": "ai"
 }
