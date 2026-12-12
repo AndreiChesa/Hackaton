@@ -8,7 +8,7 @@
   },
   "plans": [
     "If it is Thursday at 21:00, then I read 10 pages.",
-    "If it is Saturday at 13:00, then I go for a short walk."
+    "If it is Saturday at 13:00, then I go for a walk."
   ],
   "source": "ai"
 }

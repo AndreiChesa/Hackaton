@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter
 from pydantic import BaseModel, Field, StringConstraints
 
+from app.activities import GENERIC_ACTIVITIES
 from app.llm import ask_gemini
 
 router = APIRouter(tags=["ai"])
@@ -14,7 +15,7 @@ DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sun
 USAGE_DAY_START_HOUR = 4
 BUSIEST_HOURS_COUNT = 3
 NO_BUSY_HOUR_CUE = "If I feel like picking up my phone"
-OFFLINE_ACTIVITIES = ["go for a short walk", "read a few pages", "draw something I can see"]
+PLAIN_ACTIONS = [activity.action for activity in GENERIC_ACTIVITIES]
 
 HourMinutes = Annotated[int, Field(ge=0, le=60)]
 DayMinutes = Annotated[list[HourMinutes], Field(min_length=24, max_length=24)]
@@ -147,7 +148,7 @@ def fallback_step(numbers: dict) -> NextStep:
 
 
 def fallback_plans(task_titles: list[str], numbers: dict) -> list[str]:
-    actions = [f"I choose “{title}”" for title in task_titles] or [f"I {activity}" for activity in OFFLINE_ACTIVITIES]
+    actions = [f"I choose “{title}”" for title in task_titles] or PLAIN_ACTIONS
     cues = [f"If it is {slot['day']} at {slot['hour']}" for slot in numbers["busiest_hours"]] or [NO_BUSY_HOUR_CUE]
     return [f"{cue}, then {actions[i % len(actions)]}." for i, cue in enumerate(cues)]
 

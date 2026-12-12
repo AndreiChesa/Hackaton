@@ -136,7 +136,7 @@ def test_fallback_with_a_grid_of_zeros(client):
 def test_fallback_without_task_titles_uses_offline_activities(client):
     body = {key: value for key, value in DOCS_BODY.items() if key != "task_titles"}
     plans = assert_fallback(post(client, body), 100)["plans"]
-    assert plans[0] == "If it is Thursday at 21:00, then I go for a short walk."
+    assert plans[0] == "If it is Thursday at 21:00, then I go for a walk."
 
 
 def test_fallback_with_long_titles_stays_within_limits(client):
