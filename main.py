@@ -1,19 +1,9 @@
-from contextlib import asynccontextmanager
-
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth import verify_api_key
-from app.storage import storage
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    storage.init()
-    yield
-
-
-app = FastAPI(title="Wellbeing API", lifespan=lifespan)
+app = FastAPI(title="Wellbeing API")
 
 app.add_middleware(
     CORSMiddleware,
