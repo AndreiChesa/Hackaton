@@ -15,9 +15,7 @@ and review show how the week went: tasks first, minutes second.
 A thin FastAPI service on Azure App Service that turns aggregates from the app into Romanian text:
 
 - task suggestions from the user's interests (#5),
-- the weekly review (#6),
-- the heads-up notification text (#7),
-- optional: an inbox for tasks sent from a web page during the demo (#9).
+- the weekly review, ending with if-then plans for next week (#6).
 
 Gemini (`google-genai` SDK) writes the text, with one prompt per endpoint in `app/prompts/`. When Gemini
 fails, the endpoint answers with a template marked `"source": "fallback"`.
@@ -26,12 +24,12 @@ fails, the endpoint answers with a template marked `"source": "fallback"`.
 
 - Raw usage data and location stay on the phone. The backend gets aggregates only: interests, counts and
   minutes per weekday-hour bucket. No accounts and no user id.
-- The AI endpoints store nothing between requests. `app/storage.py` is used only by the optional inbox.
+- The AI endpoints store nothing between requests, and the backend needs no database.
 - All user-facing text, from the app and from the model, is Romanian and supportive. No shaming and no
   addiction or detox language. Prompts also forbid health advice, diagnosis and clinical language.
 - The model is never called at the moment a nudge appears: the app fetches text ahead of time and keeps
   the last good response.
 - API conventions: `X-API-Key` on `/api/*`, `snake_case`, ISO 8601 UTC, error shape
   `{"detail": {"code", "message"}}`.
-- Risk detection, the step-down budget and the streak live on the phone. There are no points, rewards
-  or partners.
+- Risk detection, the budget, the pause screen, the heads-up notification and the streak live on the
+  phone. There are no points, rewards or partners.

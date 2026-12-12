@@ -2,7 +2,7 @@
 
 Team rules for this repository, for people and coding agents alike.
 
-**Foreground**: a single-user Android app that spots the hours when the user drifts into apps they regret, gives a heads-up beforehand, and offers one of the user's own tasks instead. This repo is the **backend**: a thin FastAPI service on Azure that turns aggregates from the app into task suggestions, the weekly review and heads-up text. The Android app is AndreiChesa/Hackaton-app.
+**Foreground**: a single-user Android app that spots the hours when the user drifts into apps they regret, gives a heads-up beforehand, and offers one of the user's own tasks instead. This repo is the **backend**: a thin FastAPI service on Azure that turns aggregates from the app into task suggestions and the weekly review. The Android app is AndreiChesa/Hackaton-app.
 
 ## Commands
 
