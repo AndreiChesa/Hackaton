@@ -51,7 +51,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-CI runs the same tests on every push to `main`; failing tests block the deploy.
+CI runs the same tests on every pull request and every push to `main`; failing tests block the deploy.
 
 ## Environment variables
 
