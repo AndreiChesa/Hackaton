@@ -58,11 +58,14 @@ CI runs the same tests on every push to `main`; failing tests block the deploy.
 | Variable | Required | Meaning |
 |---|---|---|
 | `API_KEY` | yes | Key every `/api` call must send in `X-API-Key` |
+| `LLM_API_KEY` | for the AI endpoints | Gemini API key from Google AI Studio. Never in code, logs or responses |
+| `LLM_MODEL` | no | Gemini model id. Default `gemini-3.5-flash-lite` (stable, free tier) |
 | `DB_PATH` | no | SQLite file. Default `wellbeing.db` locally, `/home/data/wellbeing.db` on Azure |
 
 ## Azure
 
 - `API_KEY` se setează în App Service → **Settings → Environment variables**.
+- `LLM_API_KEY` goes in the same place. `LLM_MODEL` is optional; set it only to change the model.
 - `DB_PATH` (optional): `/home/data/wellbeing.db`. Only `/home` survives restarts and deploys; the app itself runs from `/tmp`.
 - Keep a single instance and the single uvicorn process below: SQLite on `/home` (a network share) supports one writer.
 - Startup command (App Service → Configuration → General settings):
