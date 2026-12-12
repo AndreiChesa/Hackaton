@@ -21,7 +21,7 @@ PROMPTS = Path(__file__).parent / "prompts"
 # Matched on lower-case text without diacritics, so "dependență" and "dependenta" both count.
 FORBIDDEN_WORDS = re.compile(
     r"\b(dependen|adicti|detox|sevraj|toxic|diagnos|terap|tratament|medic|simptom|tulburar|depresi|anxiet"
-    r"|sanat|puncte\b|punctaj|recompens|premi)"
+    r"|sanat|boal|diet|calori|puncte\b|punctaj|recompens|premi)"
 )
 
 log = logging.getLogger(__name__)
@@ -70,7 +70,7 @@ def ask_gemini(prompt_file: str, data: dict, schema: type[BaseModel]) -> BaseMod
                 system_instruction=(PROMPTS / prompt_file).read_text(encoding="utf-8"),
                 response_mime_type="application/json",
                 response_json_schema=schema.model_json_schema(),
-                automatic_continuation=False,  # one request per call, so the timeout bounds the whole call
+                automatic_continuation=False,  # one request per call; the timeout applies to each network step
             ),
         )
         answer = schema.model_validate_json(response.text)
