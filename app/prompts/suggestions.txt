@@ -8,7 +8,7 @@ A JSON object from the app:
 TASK
 Suggest exactly 3 activities that:
 - match the user's interests, spread across different interests when there are several;
-- can be done right now, alone, at home or close by, without a phone and without spending money;
+- can be done right now, alone, at home or close by, without a phone, a camera or any other screen, and without spending money;
 - each take between 5 minutes and "available_minutes";
 - are concrete and small enough to start straight away.
 
