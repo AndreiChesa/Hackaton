@@ -35,6 +35,7 @@ Serverul rulează la http://127.0.0.1:8000 (documentație interactivă: http://1
 | GET    | `/`         | nu             | Info server                   |
 | GET    | `/health`   | nu             | Health-check pentru Azure     |
 | GET    | `/api/ping` | da             | Test autentificare            |
+| GET    | `/api/config` | da           | Toate valorile configurabile  |
 
 Rutele protejate cer header-ul `X-API-Key`:
 
@@ -42,8 +43,27 @@ Rutele protejate cer header-ul `X-API-Key`:
 curl -H "X-API-Key: <cheia>" http://127.0.0.1:8000/api/ping
 ```
 
+**API contract (Android + web):** [docs/api.md](docs/api.md). Project guide: [docs/ProjectGuide.md](docs/ProjectGuide.md).
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+## Environment variables
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `API_KEY` | yes | Key every `/api` call must send in `X-API-Key` |
+| `DB_PATH` | no | SQLite file. Default `wellbeing.db` locally, `/home/data/wellbeing.db` on Azure |
+| Any config key in upper case | no | Overrides a tunable, e.g. `DAILY_POOL_SIZE=6`, `RISK_APP_CATEGORIES=["social"]`. Full list in `app/config.py` and `GET /api/config` |
+
 ## Azure
 
 - `API_KEY` se setează în App Service → **Settings → Environment variables**.
+- `DB_PATH` (optional): `/home/data/wellbeing.db`. Only `/home` survives restarts and deploys; the app itself runs from `/tmp`.
+- Keep a single instance and the single uvicorn process below: SQLite on `/home` (a network share) supports one writer.
 - Startup command (App Service → Configuration → General settings):
   `python -m uvicorn main:app --host 0.0.0.0 --port 8000`

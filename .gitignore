@@ -6,3 +6,5 @@ venv/
 *.db
 .vscode/
 .idea/
+.pytest_cache/
+*.db-journal
