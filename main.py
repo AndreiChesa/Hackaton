@@ -1,16 +1,21 @@
-import os
-import secrets
+from contextlib import asynccontextmanager
 
-from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Security, status
+from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.security import APIKeyHeader
 
-# Local: loads .env. On Azure: API_KEY comes from App Service Environment Variables
-# (load_dotenv does not override variables that are already set).
-load_dotenv()
+from app.auth import verify_api_key
+from app.routers import config
+from app.storage import storage
 
-app = FastAPI(title="Wellbeing API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    storage.init()
+    # Phase 5 hook: seed the demo users here.
+    yield
+
+
+app = FastAPI(title="Wellbeing API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -19,18 +24,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
-
-
-def verify_api_key(api_key: str | None = Security(api_key_header)) -> str:
-    expected = os.getenv("API_KEY")
-    if not expected or not api_key or not secrets.compare_digest(api_key, expected):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or missing API key",
-        )
-    return api_key
 
 
 @app.get("/")
@@ -43,6 +36,14 @@ def health():
     return {"status": "healthy"}
 
 
-@app.get("/api/ping", dependencies=[Depends(verify_api_key)])
+# Every /api route goes through this router, so every one of them needs the API key.
+api = APIRouter(prefix="/api", dependencies=[Depends(verify_api_key)])
+
+
+@api.get("/ping")
 def ping():
     return {"status": "authenticated", "message": "Backend connected!"}
+
+
+api.include_router(config.router)
+app.include_router(api)
