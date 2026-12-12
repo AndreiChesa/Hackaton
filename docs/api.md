@@ -151,7 +151,9 @@ not part of the request yet.
   ],
   "baseline_minutes_per_day": 120,
   "days_counted": 7,
-  "budget_minutes": 110
+  "budget_minutes": 110,
+  "last_plan": "Dacă e joi la 21:00, atunci citesc 10 pagini.",
+  "task_titles": ["Citește 10 pagini", "Plimbare scurtă"]
 }
 ```
 
@@ -169,20 +171,24 @@ Response `200`:
 
 The fallback template writes `summary`, `grid_insight` and `suggestion` from the numbers, and 1 to 3
 `plans` from the busiest hours with a task title when there is one, or a simple offline activity, e.g.
-"Dacă e joi la 21:00, atunci fac „Citește 10 pagini”."
+"Dacă e joi la 21:00, atunci aleg „Citește 10 pagini”."
 
 Example: [`docs/samples/weekly-review.json`](samples/weekly-review.json), the answer to the request above
 (840 − 740 = 100 minutes reclaimed)
 
 ```json
 {
-  "summary": "Ai bifat 9 activități săptămâna asta și ți-a fost ușor să te concentrezi. Au fost și două seri în care te-ai culcat mai târziu, iar asta e în regulă.",
+  "summary": "Ai bifat 9 activități săptămâna asta și ți-a fost ușor să te concentrezi. Ți-ai ales un plan clar pentru joi seara: să citești 10 pagini la 21:00. Au fost și două seri în care te-ai culcat mai târziu, iar asta e în regulă.",
   "grid_insight": "Cele mai multe minute pe aplicații au fost joi, între 21:00 și 23:00. Per total, ai recâștigat 100 de minute față de o săptămână obișnuită.",
   "minutes_reclaimed": 100,
   "suggestion": {
-    "text": "Joia viitoare, alege din timp o activitate pentru ora 21:00.",
-    "reason": "Joi seara e intervalul tău cel mai plin, iar un plan făcut dinainte e mai ușor de urmat."
+    "text": "Păstrează planul de joi și încearcă unul nou pentru sâmbătă la prânz.",
+    "reason": "Sâmbătă la 13:00 e al doilea interval plin, iar planul de joi îți dă deja un punct de plecare."
   },
+  "plans": [
+    "Dacă e joi la 21:00, atunci citesc 10 pagini.",
+    "Dacă e sâmbătă la 13:00, atunci ies la o plimbare scurtă."
+  ],
   "source": "ai"
 }
 ```

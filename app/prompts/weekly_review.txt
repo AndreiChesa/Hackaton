@@ -26,7 +26,7 @@ OUTPUT
 JSON only, in this shape: {"summary": "...", "grid_insight": "...", "suggestion": {"text": "...", "reason": "..."}, "plans": ["..."]}
 - "summary": at most 3 sentences and 280 characters, about the check-in answers and the tasks done. Name one thing that went well. If "last_plan" is not null, mention it in one short, kind clause, without judging whether the user kept it.
 - "grid_insight": 1 or 2 sentences, at most 200 characters, about when the minutes happened and, if "minutes_reclaimed" is above 0, the minutes reclaimed.
-- "suggestion.text": one small, concrete step for next week, at most 120 characters, tied to the busiest hours or to one check-in answer.
+- "suggestion.text": one small, concrete step for next week, at most 120 characters, tied to the busiest hours or to one check-in answer. It must not repeat one of the "plans" or "last_plan".
 - "suggestion.reason": why this step, from the week's numbers, at most 160 characters.
 - "plans": 1 to 3 plans for next week, each at most 120 characters, in the form "Dacă <cue>, atunci <action>.", e.g. "Dacă e joi la 21:00, atunci citesc 10 pagini." The cue is one of "busiest_hours", with its day and hour. The action is one of "task_titles" in the first person with the same meaning ("Citește 10 pagini" becomes "citesc 10 pagini"); when "task_titles" is empty, use a simple offline activity such as a short walk, reading, drawing or tidying up. Use a different hour or a different action in each plan.
 - Write in Romanian with correct diacritics (ă, â, î, ș, ț), warm and simple, addressing the user as "tu". Call tasks "activități".
