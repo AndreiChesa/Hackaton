@@ -171,7 +171,8 @@ Response `200`:
 
 The fallback template writes `summary`, `grid_insight` and `suggestion` from the numbers, and 1 to 3
 `plans` from the busiest hours with a task title when there is one, or a simple offline activity, e.g.
-"Dacă e joi la 21:00, atunci aleg „Citește 10 pagini”."
+"Dacă e joi la 21:00, atunci aleg „Citește 10 pagini”." With no busiest hour (a grid of zeros), the
+cue is "Dacă simt nevoia să iau telefonul", in the model's answer and in the template.
 
 Example: [`docs/samples/weekly-review.json`](samples/weekly-review.json), the answer to the request above
 (840 − 740 = 100 minutes reclaimed)
