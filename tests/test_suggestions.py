@@ -8,7 +8,7 @@ from app import llm
 from app.suggestions import SuggestionsResponse
 
 KEY = {"X-API-Key": "test-key"}
-BODY = {"interests": ["sală", "citit", "chitară"], "available_minutes": 20}
+BODY = {"interests": ["gym", "reading", "guitar"], "available_minutes": 20}
 SAMPLE = Path(__file__).parent.parent / "docs" / "samples" / "suggestions.json"
 SAMPLE_SUGGESTIONS = json.loads(SAMPLE.read_text(encoding="utf-8"))["suggestions"]
 
@@ -63,19 +63,22 @@ def test_valid_model_answer_is_returned(client, gemini):
     assert sent["config"].system_instruction == (llm.PROMPTS / "suggestions.txt").read_text(encoding="utf-8")
 
 
-TOO_LONG = [dict(SAMPLE_SUGGESTIONS[0], duration_minutes=25), *SAMPLE_SUGGESTIONS[1:]]
-FORBIDDEN = [dict(SAMPLE_SUGGESTIONS[0], description="Un mic detox de la ecrane, doar pentru tine."), *SAMPLE_SUGGESTIONS[1:]]
-POINTS = [dict(SAMPLE_SUGGESTIONS[0], title="Câștigă puncte citind 10 pagini"), *SAMPLE_SUGGESTIONS[1:]]
-ADDICTION = [dict(SAMPLE_SUGGESTIONS[0], description="Te ajută să scapi de dependență."), *SAMPLE_SUGGESTIONS[1:]]
+def with_first(**changes):
+    return [dict(SAMPLE_SUGGESTIONS[0], **changes), *SAMPLE_SUGGESTIONS[1:]]
+
+
+# The banned words are English words the old Romanian list let through, so a stale list fails here.
 FAILURES = {
     "timeout": TimeoutError("timed out"),
     "quota or server error": RuntimeError("429 RESOURCE_EXHAUSTED"),
     "invalid json": "not json",
     "two suggestions": model_answer(SAMPLE_SUGGESTIONS[:2]),
-    "duration over available": model_answer(TOO_LONG),
-    "forbidden word": model_answer(FORBIDDEN),
-    "points": model_answer(POINTS),
-    "forbidden word with diacritics": model_answer(ADDICTION),
+    "duration over available": model_answer(with_first(duration_minutes=25)),
+    "addiction": model_answer(with_first(description="Beat your phone addiction with a short walk.")),
+    "health": model_answer(with_first(description="A short walk is good for your health.")),
+    "rewards": model_answer(with_first(title="Read 10 pages and earn rewards")),
+    "points": model_answer(with_first(title="Earn points by reading 10 pages")),
+    "withdrawal": model_answer(with_first(description="Stretching helps with screen withdrawal.")),
 }
 
 
@@ -84,6 +87,17 @@ FAILURES = {
 def test_model_failures_return_the_fallback(client, gemini, reply, available_minutes):
     gemini(reply)
     assert_fallback(post(client, {**BODY, "available_minutes": available_minutes}), available_minutes)
+
+
+def test_plain_english_suggestion_passes_the_word_check(client, gemini):
+    gemini(model_answer(with_first(title="Take a short walk", description="Walk to the end of the street and back.")))
+    assert post(client).json()["source"] == "ai"
+
+
+def test_approved_weekly_review_text_passes_the_word_check():
+    # #6 reuses the check; its approved sample says "a starting point", which must stay allowed.
+    weekly = (SAMPLE.parent / "weekly-review.json").read_text(encoding="utf-8")
+    assert llm.FORBIDDEN_WORDS.search(weekly) is None
 
 
 @pytest.mark.parametrize("available_minutes", [5, 20, 120])
@@ -102,12 +116,12 @@ def test_rate_limit_returns_the_fallback_without_calling_the_model(client, gemin
 
 @pytest.mark.parametrize("body", [
     {"interests": [], "available_minutes": 20},
-    {"interests": ["citit"] * 11, "available_minutes": 20},
+    {"interests": ["reading"] * 11, "available_minutes": 20},
     {"interests": ["x" * 41], "available_minutes": 20},
     {"interests": ["   "], "available_minutes": 20},
-    {"interests": ["citit"], "available_minutes": 4},
-    {"interests": ["citit"], "available_minutes": 121},
-    {"interests": ["citit"]},
+    {"interests": ["reading"], "available_minutes": 4},
+    {"interests": ["reading"], "available_minutes": 121},
+    {"interests": ["reading"]},
 ])
 def test_request_limits(client, body):
     assert post(client, body).status_code == 422
@@ -115,7 +129,7 @@ def test_request_limits(client, body):
 
 @pytest.mark.parametrize("body", [
     {"interests": ["x" * 40] * 10, "available_minutes": 5},
-    {"interests": ["citit"], "available_minutes": 120},
+    {"interests": ["reading"], "available_minutes": 120},
 ])
 def test_request_limits_accept_the_edges(client, body):
     assert post(client, body).status_code == 200

@@ -5,7 +5,6 @@ import logging
 import re
 import threading
 import time
-import unicodedata
 from collections import deque
 from pathlib import Path
 
@@ -18,10 +17,11 @@ from app.config import AI_CALLS_PER_MINUTE, LLM_API_KEY, LLM_MODEL, LLM_TIMEOUT_
 PROMPTS = Path(__file__).parent / "prompts"
 
 # Word starts the prompts forbid: addiction or detox, health advice and diagnosis, points and rewards.
-# Matched on lower-case text without diacritics, so "dependență" and "dependenta" both count.
+# "points" only in the plural, so "a starting point" stays allowed.
 FORBIDDEN_WORDS = re.compile(
-    r"\b(dependen|adicti|detox|sevraj|toxic|diagnos|terap|tratament|medic|simptom|tulburar|depresi|anxiet"
-    r"|sanat|boal|diet|calori|puncte\b|punctaj|recompens|premi)"
+    r"\b(addict|detox|withdraw|toxic|diagnos|therap|treatment|medic|symptom|disorder|depress|anxi|health"
+    r"|diet|calori|points\b|reward|prize)",
+    re.IGNORECASE,
 )
 
 log = logging.getLogger(__name__)
@@ -50,10 +50,6 @@ def _take_call() -> bool:
         return True
 
 
-def _plain(text: str) -> str:
-    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
-
-
 def ask_gemini(prompt_file: str, data: dict, schema: type[BaseModel]) -> BaseModel | None:
     """The model's answer to `data`, checked against `schema` and the wording rules, or None."""
     if _client is None:
@@ -78,7 +74,7 @@ def ask_gemini(prompt_file: str, data: dict, schema: type[BaseModel]) -> BaseMod
         # Only the error type: messages can echo the request, and user text and keys stay out of the logs.
         log.warning("Gemini call failed: %s", type(error).__name__)
         return None
-    if FORBIDDEN_WORDS.search(_plain(json.dumps(answer.model_dump(), ensure_ascii=False))):
+    if FORBIDDEN_WORDS.search(json.dumps(answer.model_dump(), ensure_ascii=False)):
         log.warning("Gemini answer broke a wording rule, answering with the template")
         return None
     return answer

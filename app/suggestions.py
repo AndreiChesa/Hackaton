@@ -35,9 +35,9 @@ class SuggestionsResponse(Suggestions):
 
 # Used when Gemini can't answer: activities that need no phone, money or special place.
 FALLBACK_ACTIVITIES = [
-    ("Ieși la o plimbare scurtă", 15, "Mergi pe jos prin apropiere și uită-te în jur, fără grabă."),
-    ("Citește câteva pagini dintr-o carte", 15, "Alege o carte la îndemână și citește în liniște, doar de plăcere."),
-    ("Desenează ceva din jurul tău", 10, "Ia o foaie și un creion și desenează un obiect pe care îl vezi acum."),
+    ("Take a short walk outside", 15, "Walk around the block and notice what is around you, with no rush."),
+    ("Read a few pages of a book", 15, "Pick a book within reach and read quietly, just for the pleasure of it."),
+    ("Draw something you can see", 10, "Grab a sheet of paper and a pencil and sketch an object in front of you."),
 ]
 
 
