@@ -19,7 +19,7 @@ python -m pytest                  # must pass before every PR
 - **Every push to `main` deploys to production** (`.github/workflows/`). Work on a branch and merge through a PR only. CI runs the tests first.
 - `docs/api.md` is the contract with the app. Any endpoint change updates it in the same PR, listed under "Contract changes" in the PR description.
 - The backend receives aggregates only: no raw usage events, no location, no accounts. The AI endpoints store nothing between requests.
-- `docs/ProjectGuide.md` predates the current plan (users, friends, co-op quests, server geofencing). Where it disagrees with issue AndreiChesa/Hackaton-app#1, the issue wins until AndreiChesa/Hackaton#8 updates the docs. Ask before you build on the old plan.
+- `docs/ProjectGuide.md` is a short summary of issue AndreiChesa/Hackaton-app#1. Where they disagree, the issue wins.
 - Config values and keys come from `app/config.py` and environment variables, never from code. The language model is never called on a request path the app needs instantly.
 - Prompts forbid health advice, diagnosis, clinical language and addiction or detox wording. Model output is validated against a typed schema before it is returned.
 - Every route has a test, including the 401 without `X-API-Key`.
