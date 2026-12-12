@@ -69,7 +69,7 @@ Run `git status` and `git diff --staged` before every commit and read them.
 - Agent scratch files: plans, notes, `TODO.md`, logs, screenshots, test dumps. Keep them outside the repository.
 - Commented-out code, dead code, leftover debug prints, unused imports.
 - Unrelated changes: reformatting files you did not need to touch, renames, drive-by refactors.
-- Real personal data, real usage data or real locations in fixtures.
+- Real personal data, real usage data or real locations in fixtures. Exception: public business names and addresses from the map provider are fine; people and private places never are.
 
 If something that should not be there gets committed, say so. Do not rewrite shared history yourself.
 
