@@ -53,8 +53,9 @@ curl -H "X-API-Key: $API_KEY" $BASE/api/ping
 Both:
 
 - **Store nothing.** Each request is answered and forgotten.
-- **Always answer.** If Gemini is unavailable, slow (no answer within about 10 s), over quota or returns
-  something invalid, the endpoint still answers `200` with the same schema, filled from a template.
+- **Always answer.** If Gemini is unavailable, slow (no answer within about 10 s), over quota (its own or
+  the backend's limit of calls per minute) or returns something invalid, the endpoint still answers `200`
+  with the same schema, filled from a template.
   `source` says which: `ai` or `fallback`. Only `401` and `422` are errors.
 - **Stay off the nudge path.** Call them ahead of time and keep the last good response (Android #19),
   never at the moment a nudge appears. A call can take about 10 s: use a client timeout of 15 s.
@@ -63,7 +64,7 @@ Both:
 
 The reviewed example responses are in `docs/samples/`, for the app's cache and tests.
 
-#### `POST /api/suggestions` · planned (#5)
+#### `POST /api/suggestions` · live
 
 Three short activities from the user's interests, doable without a phone, that fit the time available.
 The Tasks tab offers them with one tap (Android #12).
