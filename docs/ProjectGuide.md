@@ -12,7 +12,7 @@ and review show how the week went: tasks first, minutes second.
 
 ## The backend
 
-A thin FastAPI service on Azure App Service that turns aggregates from the app into Romanian text:
+A thin FastAPI service on Azure App Service that turns aggregates from the app into English text:
 
 - task suggestions from the user's interests (#5),
 - the weekly review, ending with if-then plans for next week (#6).
@@ -25,7 +25,7 @@ fails, the endpoint answers with a template marked `"source": "fallback"`.
 - Raw usage data and location stay on the phone. The backend gets aggregates only: interests, counts and
   minutes per weekday-hour bucket. No accounts and no user id.
 - The AI endpoints store nothing between requests, and the backend needs no database.
-- All user-facing text, from the app and from the model, is Romanian and supportive. No shaming and no
+- All user-facing text, from the app and from the model, is English and supportive. No shaming and no
   addiction or detox language. Prompts also forbid health advice, diagnosis and clinical language.
 - The model is never called at the moment a nudge appears: the app fetches text ahead of time and keeps
   the last good response.

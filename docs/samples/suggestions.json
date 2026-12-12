@@ -1,19 +1,19 @@
 {
   "suggestions": [
     {
-      "title": "Citește 10 pagini din cartea începută",
+      "title": "Read 10 pages of the book you started",
       "duration_minutes": 15,
-      "description": "Fă-ți un ceai, lasă telefonul în altă cameră și bucură-te de câteva pagini."
+      "description": "Make a cup of tea, leave your phone in another room and enjoy a few pages."
     },
     {
-      "title": "Cântă la chitară piesa ta preferată",
+      "title": "Play your favorite song on guitar",
       "duration_minutes": 20,
-      "description": "Acordează chitara și cântă ceva ce știi deja, doar de plăcere."
+      "description": "Tune up and play something you already know, just for fun."
     },
     {
-      "title": "Fă o rundă scurtă de stretching",
+      "title": "Do a short round of stretching",
       "duration_minutes": 10,
-      "description": "Pune o melodie care îți place și întinde-te ușor, în ritmul tău."
+      "description": "Put on a song you like and stretch gently, at your own pace."
     }
   ],
   "source": "ai"
