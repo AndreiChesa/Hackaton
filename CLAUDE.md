@@ -52,6 +52,13 @@ When you are given an issue number, go through these steps without waiting to be
 
 Commit messages: imperative, short, about the change (`Add risk grid weighting`). One logical change per commit.
 
+## Reviewing a teammate's PR
+
+- Read the issue and the diff before approving. If it touches logic, check it out and run the tests.
+- Approve, comment or request changes, but don't merge someone else's PR: the author merges after the approval.
+- If a review lists "Must fix" items, approve only after the author has pushed the fixes.
+- Agents review only teammates' PRs, never the PR of the person they are working for. That person's PRs are reviewed by a teammate.
+
 ## Never commit
 
 Run `git status` and `git diff --staged` before every commit and read them.
