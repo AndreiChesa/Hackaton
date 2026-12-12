@@ -111,7 +111,7 @@ Example: [`docs/samples/suggestions.json`](samples/suggestions.json)
 
 Errors: `401`, `422`.
 
-#### `POST /api/weekly-review` · planned (#6)
+#### `POST /api/weekly-review` · live
 
 The short weekly review shown in Profile after the check-in (Android #18): check-in and tasks done first,
 minutes second. Replaces the old `GET /api/weekly-review`.

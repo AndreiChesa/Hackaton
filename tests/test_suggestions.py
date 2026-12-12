@@ -1,6 +1,6 @@
 import json
+import time
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -11,30 +11,6 @@ KEY = {"X-API-Key": "test-key"}
 BODY = {"interests": ["gym", "reading", "guitar"], "available_minutes": 20}
 SAMPLE = Path(__file__).parent.parent / "docs" / "samples" / "suggestions.json"
 SAMPLE_SUGGESTIONS = json.loads(SAMPLE.read_text(encoding="utf-8"))["suggestions"]
-
-
-class FakeModels:
-    """Stands in for client.models: returns `reply` as the answer text, or raises it."""
-
-    def __init__(self, reply):
-        self.reply = reply
-        self.calls = []
-
-    def generate_content(self, **kwargs):
-        self.calls.append(kwargs)
-        if isinstance(self.reply, Exception):
-            raise self.reply
-        return SimpleNamespace(text=self.reply)
-
-
-@pytest.fixture
-def gemini(monkeypatch):
-    def install(reply):
-        models = FakeModels(reply)
-        monkeypatch.setattr(llm, "_client", SimpleNamespace(models=models))
-        return models
-
-    return install
 
 
 def model_answer(suggestions=SAMPLE_SUGGESTIONS):
@@ -88,6 +64,14 @@ FAILURES = {
 def test_model_failures_return_the_fallback(client, gemini, reply, available_minutes):
     gemini(reply)
     assert_fallback(post(client, {**BODY, "available_minutes": available_minutes}), available_minutes)
+
+
+def test_slow_model_hits_the_overall_deadline(client, gemini, monkeypatch):
+    monkeypatch.setattr(llm, "LLM_TIMEOUT_SECONDS", 0.05)
+    gemini(model_answer(), delay=0.5)  # a valid answer, but far too late
+    started = time.monotonic()
+    assert_fallback(post(client), BODY["available_minutes"])
+    assert time.monotonic() - started < 0.4
 
 
 def test_plain_english_suggestion_passes_the_word_check(client, gemini):
