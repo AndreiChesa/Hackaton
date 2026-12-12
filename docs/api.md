@@ -208,7 +208,7 @@ Result of a location event batch or a completion attempt for one mission.
 ```json
 {
   "date": "2026-12-12",
-  "missions": [ /* Mission x offered_task_count, exactly one of type comfort_zone */ ],
+  "missions": [ /* up to offered_task_count Missions, exactly one of type comfort_zone */ ],
   "required_per_day": 1,
   "max_per_day": 3,
   "completed_today": 0,
@@ -382,8 +382,9 @@ milestone value), `422` (bad coordinates, lengths or types).
 
 #### `GET /api/quests/today` · live · user
 
-Today's offer: `offered_task_count` missions picked from a pool of `daily_pool_size`, exactly one of
-them `comfort_zone`. Generated on the first call of the day; the same user on the same day always
+Today's offer: up to `offered_task_count` missions picked from a pool of `daily_pool_size`, exactly one
+of them `comfort_zone`. Fewer only when the user's interests and key locations allow fewer tasks
+(e.g. only `gym` and no gym location): don't hardcode the number of cards. Generated on the first call of the day; the same user on the same day always
 gets the same offer, so the app can refetch freely. The user may complete all of them.
 Response `200`: DailyQuests.
 Errors: `401`, `400 unknown_user`, `409 not_onboarded`.

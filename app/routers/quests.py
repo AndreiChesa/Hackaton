@@ -66,6 +66,8 @@ def complete_mission(mission_id: str, user: dict = Depends(current_user)):
     if mission["verification"] == "gps":
         raise app_error(409, "gps_required", "Misiunea asta se bifează singură când ajungi la locație.")
     now = datetime.now(timezone.utc)
+    if mission["status"] == "completed":
+        raise app_error(409, "mission_not_active", "Ai bifat deja misiunea asta. Bravo!")
     if mission["status"] != "active" or (
             mission["type"] != "coop" and mission["date"] != now.astimezone(TZ).date().isoformat()):
         raise app_error(409, "mission_not_active", "Alege mai întâi misiunea dintre cele de azi, apoi o poți bifa.")
