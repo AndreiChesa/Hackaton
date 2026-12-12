@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import suggestions
 from app.auth import verify_api_key
 
 app = FastAPI(title="Wellbeing API")
@@ -33,4 +34,5 @@ def ping():
     return {"status": "authenticated", "message": "Backend connected!"}
 
 
+api.include_router(suggestions.router)
 app.include_router(api)
