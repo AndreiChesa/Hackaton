@@ -35,10 +35,6 @@ Serverul rulează la http://127.0.0.1:8000 (documentație interactivă: http://1
 | GET    | `/`         | nu             | Info server                   |
 | GET    | `/health`   | nu             | Health-check pentru Azure     |
 | GET    | `/api/ping` | da             | Test autentificare            |
-| GET    | `/api/config` | da           | Toate valorile configurabile  |
-
-All other routes (profile, onboarding, daily quests, missions, ...) are listed in [docs/api.md](docs/api.md).
-User routes also need `X-User-Id` (demo users: `alex`, `mama`, `radu`).
 
 Rutele protejate cer header-ul `X-API-Key`:
 
@@ -55,21 +51,21 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-CI runs the same tests on every push to `main`; failing tests block the deploy.
-
-Interests, location types and task templates are data in `app/catalog.json` (Romanian text): edit that file, not code.
+CI runs the same tests on every pull request and every push to `main`; failing tests block the deploy.
 
 ## Environment variables
 
 | Variable | Required | Meaning |
 |---|---|---|
 | `API_KEY` | yes | Key every `/api` call must send in `X-API-Key` |
+| `LLM_API_KEY` | for the AI endpoints | Gemini API key from Google AI Studio. Never in code, logs or responses |
+| `LLM_MODEL` | no | Gemini model id. Default `gemini-3.5-flash-lite` (stable, free tier) |
 | `DB_PATH` | no | SQLite file. Default `wellbeing.db` locally, `/home/data/wellbeing.db` on Azure |
-| Any config key in upper case | no | Overrides a tunable, e.g. `DAILY_POOL_SIZE=6`, `RISK_APP_CATEGORIES=["social"]`. Full list in `app/config.py` and `GET /api/config` |
 
 ## Azure
 
 - `API_KEY` se setează în App Service → **Settings → Environment variables**.
+- `LLM_API_KEY` goes in the same place. `LLM_MODEL` is optional; set it only to change the model.
 - `DB_PATH` (optional): `/home/data/wellbeing.db`. Only `/home` survives restarts and deploys; the app itself runs from `/tmp`.
 - Keep a single instance and the single uvicorn process below: SQLite on `/home` (a network share) supports one writer.
 - Startup command (App Service → Configuration → General settings):

@@ -15,5 +15,5 @@ from main import app  # noqa: E402
 def client():
     if os.path.exists(os.environ["DB_PATH"]):
         os.remove(os.environ["DB_PATH"])  # fresh database per test
-    with TestClient(app) as c:  # the with-block runs the lifespan (init + seed)
+    with TestClient(app) as c:  # the with-block runs the lifespan (storage init)
         yield c
