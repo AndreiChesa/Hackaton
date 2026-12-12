@@ -53,19 +53,23 @@ def test_daily_cap_follows_offer_size_unless_set(monkeypatch):
     assert load_settings().max_tasks_per_day is None
 
 
-def test_storage_init_is_idempotent_and_rebuilds_on_version_change(tmp_path, monkeypatch):
+def count_tables(db: SqliteStorage) -> int:
+    with db.connect() as conn:
+        return conn.execute("SELECT count(*) FROM sqlite_master WHERE type = 'table'").fetchone()[0]
+
+
+def test_storage_init_is_idempotent_and_drops_tables_on_version_change(tmp_path, monkeypatch):
     db = SqliteStorage(str(tmp_path / "sub" / "x.db"))
     db.init()
     with db.connect() as conn:
-        conn.execute("INSERT INTO users (id, display_name) VALUES ('alex', 'Alex')")
-    db.init()  # same version: data kept
-    with db.connect() as conn:
-        assert conn.execute("SELECT count(*) FROM users").fetchone()[0] == 1
+        conn.execute("CREATE TABLE users (id TEXT)")  # like a phase 1 table on Azure
+    db.init()  # same version: tables kept
+    assert count_tables(db) == 1
 
     new_version = storage_module.SCHEMA_VERSION + 1
     monkeypatch.setattr(storage_module, "SCHEMA_VERSION", new_version)
-    db.init()  # new version: tables rebuilt empty
+    db.init()  # new version: old tables dropped
+    assert count_tables(db) == 0
     with db.connect() as conn:
-        assert conn.execute("SELECT count(*) FROM users").fetchone()[0] == 0
         assert conn.execute("PRAGMA user_version").fetchone()[0] == new_version
 

@@ -5,7 +5,6 @@ lists work too: RISK_APP_CATEGORIES='["social","video"]'. Served to clients at G
 
 import json
 import os
-from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
 from pydantic import BaseModel
@@ -68,6 +67,3 @@ settings = load_settings()
 DB_PATH = os.getenv("DB_PATH") or (
     "/home/data/wellbeing.db" if os.getenv("WEBSITE_SITE_NAME") else "wellbeing.db"
 )
-
-# Quest days, streaks and milestones use calendar days in this zone.
-TZ = ZoneInfo("Europe/Bucharest")
