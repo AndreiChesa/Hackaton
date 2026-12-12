@@ -125,7 +125,7 @@ Request:
 | `checkin.week_mood` | integer | 1 to 5 | "Cum a fost săptămâna ta, per total?" 1 = grea, 5 = foarte bună |
 | `checkin.offline_satisfaction` | integer | 1 to 5 | "Cât de mulțumit ești de timpul petrecut fără telefon?" 1 = deloc, 5 = foarte |
 | `tasks_done` | integer | 0 to 500 | Tasks completed this week |
-| `tagged_minutes_by_hour` | 7 lists of 24 integers | each 0 to 60 | Minutes on tagged apps this week. Outer index 0 = Monday ... 6 = Sunday, inner index = local clock hour. A day runs from 04:00 to 03:59, like the app's usage day, so 00:00 to 03:59 count toward the previous weekday. Days without data are 0. The app caps each cell at 60 (the hour repeated when daylight saving time ends) |
+| `tagged_minutes_by_hour` | 7 lists of 24 integers | each 0 to 60 | Minutes on tagged apps this week. Outer index 0 = Monday ... 6 = Sunday, inner index = local clock hour. A day runs from 04:00 to 03:59, like the app's usage day, so 00:00 to 03:59 count toward the previous weekday. Days outside `days_counted` are 0, even if the phone has older usage history. The app caps each cell at 60 (the hour repeated when daylight saving time ends) |
 | `baseline_minutes_per_day` | integer | 0 to 1440 | Measured baseline on tagged apps |
 | `days_counted` | integer | 1 to 7 | Days of this week the app was monitoring, days with 0 minutes included; 7 for a full week |
 | `budget_minutes` | integer \| null | 0 to 1440 | The user's daily budget for tagged apps; `null` when the budget is off |
