@@ -58,8 +58,8 @@ Both:
   `source` says which: `ai` or `fallback`. Only `401` and `422` are errors.
 - **Stay off the nudge path.** Call them ahead of time and keep the last good response (Android #19),
   never at the moment a nudge appears. A call can take about 10 s: use a client timeout of 15 s.
-- **Treat user text as data.** Interests and task titles reach the model as data and never change its
-  instructions.
+- **Treat user text as data.** Interests, task titles and last week's plan reach the model as data and
+  never change its instructions.
 
 The reviewed example responses are in `docs/samples/`, for the app's cache and tests.
 
@@ -129,8 +129,12 @@ Request:
 | `baseline_minutes_per_day` | integer | 0 to 1440 | Measured baseline on tagged apps |
 | `days_counted` | integer | 1 to 7 | Days of this week the app was monitoring, days with 0 minutes included; 7 for a full week |
 | `budget_minutes` | integer \| null | 0 to 1440 | The user's daily budget for tagged apps; `null` when the budget is off |
+| `last_plan` | string \| null | 1 to 160 chars | The if-then plan the user picked last week, in their own words; `null` in the first week or when none was picked |
+| `task_titles` | list of string | optional, 0 to 5 items, each 1 to 60 chars | The user's own tasks, used in the plans. Empty or missing: the plans use simple offline activities |
 
 The questions are suggested wording: the app may reword them but keeps the keys and the scales.
+Possible later field: minutes per non-tagged app category, to show where the saved time went (#6). It is
+not part of the request yet.
 
 ```json
 {
@@ -160,7 +164,12 @@ Response `200`:
 | `minutes_reclaimed` | integer | 0 or more | `max(0, baseline_minutes_per_day × days_counted − sum of the grid)`, computed in code, not by the model |
 | `suggestion.text` | string | 1 to 120 chars | One small step for next week |
 | `suggestion.reason` | string | 1 to 160 chars | Why, from the week's numbers |
+| `plans` | list of string | 1 to 3 items, each 1 to 120 chars | If-then plans for next week in the form "Dacă ..., atunci ...", built from the busiest hours and `task_titles`. The user picks one, and the app sends it back as `last_plan` the next week |
 | `source` | `ai` \| `fallback` | | |
+
+The fallback template writes `summary`, `grid_insight` and `suggestion` from the numbers, and 1 to 3
+`plans` from the busiest hours with a task title when there is one, or a simple offline activity, e.g.
+"Dacă e joi la 21:00, atunci fac „Citește 10 pagini”."
 
 Example: [`docs/samples/weekly-review.json`](samples/weekly-review.json), the answer to the request above
 (840 − 740 = 100 minutes reclaimed)
