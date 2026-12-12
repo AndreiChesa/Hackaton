@@ -1,19 +1,19 @@
 {
   "suggestions": [
     {
-      "title": "Read 10 pages of the book you started",
-      "duration_minutes": 15,
-      "description": "Make a cup of tea, leave your phone in another room and enjoy a few pages."
-    },
-    {
-      "title": "Play your favorite song on guitar",
+      "title": "Workout",
       "duration_minutes": 20,
-      "description": "Tune up and play something you already know, just for fun."
+      "description": "Any way you like."
     },
     {
-      "title": "Do a short round of stretching",
+      "title": "Play guitar",
+      "duration_minutes": 15,
+      "description": "Anything you already know."
+    },
+    {
+      "title": "Read about strength training",
       "duration_minutes": 10,
-      "description": "Put on a song you like and stretch gently, at your own pace."
+      "description": "Pick one thing you are curious about."
     }
   ],
   "source": "ai"
