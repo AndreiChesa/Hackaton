@@ -1,0 +1,20 @@
+{
+  "suggestions": [
+    {
+      "title": "Citește 10 pagini din cartea începută",
+      "duration_minutes": 15,
+      "description": "Fă-ți un ceai, lasă telefonul în altă cameră și bucură-te de câteva pagini."
+    },
+    {
+      "title": "Cântă la chitară piesa ta preferată",
+      "duration_minutes": 20,
+      "description": "Acordează chitara și cântă ceva ce știi deja, doar de plăcere."
+    },
+    {
+      "title": "Fă o rundă scurtă de stretching",
+      "duration_minutes": 10,
+      "description": "Pune o melodie care îți place și întinde-te ușor, în ritmul tău."
+    }
+  ],
+  "source": "ai"
+}
