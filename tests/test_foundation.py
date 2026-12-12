@@ -15,6 +15,7 @@ def test_health(client):
 def test_api_key_check(client):
     assert client.get("/api/ping").status_code == 401
     assert client.get("/api/ping", headers={"X-API-Key": "wrong"}).status_code == 401
+    assert client.get("/api/ping", headers={"X-API-Key": "\xe9".encode("latin-1")}).status_code == 401
     assert client.get("/api/ping", headers=KEY).json()["status"] == "authenticated"
 
 
