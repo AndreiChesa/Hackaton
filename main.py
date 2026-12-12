@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth import verify_api_key
-from app.routers import config
 from app.storage import storage
 
 
@@ -44,5 +43,4 @@ def ping():
     return {"status": "authenticated", "message": "Backend connected!"}
 
 
-api.include_router(config.router)
 app.include_router(api)

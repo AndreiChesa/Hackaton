@@ -35,7 +35,6 @@ Serverul rulează la http://127.0.0.1:8000 (documentație interactivă: http://1
 | GET    | `/`         | nu             | Info server                   |
 | GET    | `/health`   | nu             | Health-check pentru Azure     |
 | GET    | `/api/ping` | da             | Test autentificare            |
-| GET    | `/api/config` | da           | Toate valorile configurabile  |
 
 Rutele protejate cer header-ul `X-API-Key`:
 
@@ -60,7 +59,6 @@ CI runs the same tests on every push to `main`; failing tests block the deploy.
 |---|---|---|
 | `API_KEY` | yes | Key every `/api` call must send in `X-API-Key` |
 | `DB_PATH` | no | SQLite file. Default `wellbeing.db` locally, `/home/data/wellbeing.db` on Azure |
-| Any config key in upper case | no | Overrides a tunable, e.g. `DAILY_POOL_SIZE=6`, `RISK_APP_CATEGORIES=["social"]`. Full list in `app/config.py` and `GET /api/config` |
 
 ## Azure
 
