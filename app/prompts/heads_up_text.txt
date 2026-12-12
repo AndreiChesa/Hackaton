@@ -2,7 +2,7 @@ You write the text of a heads-up notification for Foreground, an Android app tha
 
 INPUT
 A JSON object the backend builds from the app's numbers:
-- "day": the day of the week, in Romanian, e.g. "joi"
+- "day": the calendar day the slot starts on, in Romanian, e.g. "joi"
 - "from", "to": the slot's start and end in local time, e.g. "21:00" and "23:00"
 - "average_minutes": the user's average minutes on those apps in this slot
 - "task_titles": 0 to 3 of the user's own tasks, in their own words

@@ -125,7 +125,7 @@ Request:
 | `tasks_done` | integer | 0 to 500 | Tasks completed this week |
 | `tagged_minutes_by_hour` | 7 lists of 24 integers | each 0 to 60 | Minutes on tagged apps this week. Outer index 0 = Monday ... 6 = Sunday, inner index = local clock hour. A day runs from 04:00 to 03:59, like the app's usage day, so 00:00 to 03:59 count toward the previous weekday. Days without data are 0. The app caps each cell at 60 (the hour repeated when daylight saving time ends) |
 | `baseline_minutes_per_day` | integer | 0 to 1440 | Measured baseline on tagged apps |
-| `days_counted` | integer | 1 to 7 | Days of this week with data; 7 for a full week |
+| `days_counted` | integer | 1 to 7 | Days of this week the app was monitoring, days with 0 minutes included; 7 for a full week |
 | `budget_start_minutes` | integer \| null | 0 to 1440 | Daily budget at the start of the week; `null` when the budget is off |
 | `budget_end_minutes` | integer \| null | 0 to 1440 | Daily budget at the end of the week; `null` when the budget is off |
 
@@ -190,7 +190,7 @@ Request:
 
 | Field | Type | Limits | Notes |
 |---|---|---|---|
-| `weekday` | integer | 1 to 7 | 1 = Monday, same 04:00 day start as the weekly grid |
+| `weekday` | integer | 1 to 7 | 1 = Monday, same 04:00 day start as the weekly grid: a window at 01:00 after Thursday evening is weekday 4 |
 | `start_hour` | integer | 0 to 23 | Local hour the window starts |
 | `hours` | integer | 1 to 6 | Window length; may run past midnight |
 | `average_minutes` | integer | 1 to 240 | Average minutes on tagged apps in this window |

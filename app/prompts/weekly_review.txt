@@ -13,7 +13,7 @@ A JSON object the backend builds from the week's aggregates:
 - "week_minutes": minutes this week on the apps the user chose to watch
 - "baseline_minutes": the user's usual minutes for the same number of days
 - "minutes_reclaimed": minutes below the usual, already computed; 0 means not fewer than usual
-- "busiest_hours": up to 3 hours with the most minutes, e.g. {"day": "joi", "hour": "21:00", "minutes": 45}
+- "busiest_hours": up to 3 hours with the most minutes, each with its calendar day, e.g. {"day": "joi", "hour": "21:00", "minutes": 45}
 - "budget_start_minutes", "budget_end_minutes": the user's own daily limit at the start and the end of the week, or null when it is off
 
 TASK
