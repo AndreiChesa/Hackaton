@@ -54,10 +54,13 @@ Commit messages: imperative, short, about the change (`Add risk grid weighting`)
 
 ## Reviewing a teammate's PR
 
-- Read the issue and the diff before approving. If it touches logic, check it out and run the tests.
-- Approve, comment or request changes, but don't merge someone else's PR: the author merges after the approval.
-- If a review lists "Must fix" items, approve only after the author has pushed the fixes.
-- Agents review only teammates' PRs, never the PR of the person they are working for. That person's PRs are reviewed by a teammate.
+- Read the issue, issue #1 and the diff before approving. If the PR touches code, not just docs, check it out and run `python -m pytest`.
+- Label every finding **Must fix** or **Nit**. Must fix = a bug, a broken rule from this file or issue #1, or a failing test. Everything else is a Nit.
+- Post findings as a PR review (approve, comment or request changes). Resolve a thread once it is fixed.
+- If a review has Must fix items, approve only after the author has pushed the fixes.
+- Don't merge someone else's PR. The author merges after the approval and green CI.
+- As the author: don't merge while Must fix items are open, and re-request the review after pushing the fixes.
+- Agents review only teammates' PRs, never the PR of the person they are working for. An agent's review is posted from that person's account, says it was written by an agent, and counts as that person's review; the person stays responsible for it.
 
 ## Never commit
 
