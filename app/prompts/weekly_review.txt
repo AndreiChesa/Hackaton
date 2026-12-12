@@ -9,7 +9,7 @@ A JSON object the backend builds from the week's aggregates:
   - "week_mood" (1-5): how the week felt overall; 1 = hard, 5 = very good
   - "offline_satisfaction" (1-5): how happy they are with their time away from the phone; 1 = not at all, 5 = very
 - "tasks_done": tasks the user completed this week
-- "days_counted": days of this week the app has data for
+- "days_counted": days of this week the app was monitoring
 - "week_minutes": minutes this week on the apps the user chose to watch
 - "baseline_minutes": the user's usual minutes for the same number of days
 - "minutes_reclaimed": minutes below the usual, already computed; 0 means not fewer than usual
