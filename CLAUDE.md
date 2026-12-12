@@ -41,11 +41,14 @@ You are one member of a team. The team makes the decisions.
 
 ## Workflow
 
-1. Pick an issue whose dependencies are done. Assign yourself.
-2. Branch from an up-to-date `main`: `<area>/<issue-number>-<short-name>`, e.g. `android/7-risky-sessions`.
-3. Keep the change to that issue. Small PRs are better than big ones.
-4. Open a PR with `Closes #<n>`, the acceptance criteria as a checklist with each item ticked or explained, and how you tested it.
-5. Someone else reviews and merges. Never push to `main` directly.
+When you are given an issue number, go through these steps without waiting to be told each one.
+
+1. **Read.** `gh issue view <n> --comments`: description, acceptance criteria, dependencies and any decisions in the comments. Read AndreiChesa/Hackaton-app#1 too. If a dependency is not done or anything is unclear, ask before writing code.
+2. **Start.** Assign yourself, then branch from an up-to-date `main`: `<area>/<issue-number>-<short-name>`, e.g. `android/7-risky-sessions`.
+3. **Build.** Keep the change to that issue. Commit in small logical steps.
+4. **Open the PR** once the acceptance criteria are met and the build and tests pass: `Closes #<n>`, the acceptance criteria as a checklist with each item ticked or explained, and how you tested it. Request a review from a teammate.
+5. **Wait for one approval.** A PR is merged only after at least one teammate approves it and CI is green. Check with `gh pr view <n> --json reviewDecision,statusCheckRollup`: merge only when `reviewDecision` is `APPROVED`. Answer review comments with new commits, not force-pushes.
+6. **Merge** with `gh pr merge <n> --merge --delete-branch`. Never merge without an approval, never approve your own PR, never push to `main` directly.
 
 Commit messages: imperative, short, about the change (`Add risk grid weighting`). One logical change per commit.
 
