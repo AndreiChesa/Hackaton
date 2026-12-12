@@ -16,11 +16,11 @@ from app.config import AI_CALLS_PER_MINUTE, LLM_API_KEY, LLM_MODEL, LLM_TIMEOUT_
 
 PROMPTS = Path(__file__).parent / "prompts"
 
-# Word starts the prompts forbid: addiction or detox, health advice and diagnosis, points and rewards.
-# "points" only in the plural, so "a starting point" stays allowed.
+# Word starts the prompts forbid: addiction or detox, health advice and diagnosis, points, rewards and
+# streaks. Points, rewards and streaks only as nouns, so "a starting point" and "rewarding" stay allowed.
 FORBIDDEN_WORDS = re.compile(
     r"\b(addict|detox|withdraw|toxic|diagnos|therap|treatment|medic|symptom|disorder|depress|anxi|health"
-    r"|diet|calori|points\b|reward|prize)",
+    r"|diet|calori|points\b|rewards?\b|prize|streaks?\b)",
     re.IGNORECASE,
 )
 

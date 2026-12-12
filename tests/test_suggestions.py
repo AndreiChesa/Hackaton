@@ -79,6 +79,7 @@ FAILURES = {
     "rewards": model_answer(with_first(title="Read 10 pages and earn rewards")),
     "points": model_answer(with_first(title="Earn points by reading 10 pages")),
     "withdrawal": model_answer(with_first(description="Stretching helps with screen withdrawal.")),
+    "streak": model_answer(with_first(title="Read 10 pages to keep your streak")),
 }
 
 
@@ -90,7 +91,7 @@ def test_model_failures_return_the_fallback(client, gemini, reply, available_min
 
 
 def test_plain_english_suggestion_passes_the_word_check(client, gemini):
-    gemini(model_answer(with_first(title="Take a short walk", description="Walk to the end of the street and back.")))
+    gemini(model_answer(with_first(title="Take a short walk", description="A rewarding way to clear your head.")))
     assert post(client).json()["source"] == "ai"
 
 
