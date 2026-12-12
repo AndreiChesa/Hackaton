@@ -12,7 +12,7 @@ A JSON object the backend builds from the week's aggregates:
 - "last_plan": the if-then plan the user picked last week, in their own words, or null
 - "task_titles": up to 5 of the user's own tasks, in their own words; may be empty
 - "days_counted": days of this week the app was monitoring
-- "week_minutes": minutes this week on the apps the user chose to watch
+- "week_minutes": minutes this week on the user's chosen apps. In your text call them "your chosen apps", never "watched apps"
 - "baseline_minutes": the user's usual minutes for the same number of days
 - "minutes_reclaimed": minutes below the usual, already computed; 0 means not fewer than usual
 - "busiest_hours": up to 3 hours with the most minutes, each with its calendar day, e.g. {"day": "Thursday", "hour": "21:00", "minutes": 45}
