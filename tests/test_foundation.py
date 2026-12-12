@@ -33,7 +33,7 @@ def test_config_defaults_served(client):
     assert body["daily_pool_size"] == 8
     assert body["offered_task_count"] == 3
     assert body["required_tasks_per_day"] == 1
-    assert body["max_tasks_per_day"] is None
+    assert body["max_tasks_per_day"] == 3  # defaults to offered_task_count
 
 
 def test_config_env_overrides(monkeypatch):
@@ -46,6 +46,13 @@ def test_config_env_overrides(monkeypatch):
     assert s.risk_app_categories == ["social"]
 
 
+def test_daily_cap_follows_offer_size_unless_set(monkeypatch):
+    monkeypatch.setenv("OFFERED_TASK_COUNT", "4")
+    assert load_settings().max_tasks_per_day == 4
+    monkeypatch.setenv("MAX_TASKS_PER_DAY", "null")
+    assert load_settings().max_tasks_per_day is None
+
+
 def test_storage_init_is_idempotent_and_rebuilds_on_version_change(tmp_path, monkeypatch):
     db = SqliteStorage(str(tmp_path / "sub" / "x.db"))
     db.init()
@@ -55,9 +62,10 @@ def test_storage_init_is_idempotent_and_rebuilds_on_version_change(tmp_path, mon
     with db.connect() as conn:
         assert conn.execute("SELECT count(*) FROM users").fetchone()[0] == 1
 
-    monkeypatch.setattr(storage_module, "SCHEMA_VERSION", 2)
+    new_version = storage_module.SCHEMA_VERSION + 1
+    monkeypatch.setattr(storage_module, "SCHEMA_VERSION", new_version)
     db.init()  # new version: tables rebuilt empty
     with db.connect() as conn:
         assert conn.execute("SELECT count(*) FROM users").fetchone()[0] == 0
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == new_version
 

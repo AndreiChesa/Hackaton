@@ -5,6 +5,7 @@ lists work too: RISK_APP_CATEGORIES='["social","video"]'. Served to clients at G
 
 import json
 import os
+from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
 from pydantic import BaseModel
@@ -19,7 +20,9 @@ class Settings(BaseModel):
     daily_pool_size: int = 8
     offered_task_count: int = 3
     required_tasks_per_day: int = 1
-    max_tasks_per_day: int | None = None  # None = no cap. Open decision 2.
+    # Cap on personal (daily + comfort_zone) completions per day; co-op quests never count.
+    # Defaults to offered_task_count (decided). Set MAX_TASKS_PER_DAY=null for no cap.
+    max_tasks_per_day: int | None = None
     base_task_points: int = 10
     comfort_zone_bonus_points: int = 20
     milestone_options_days: list[int] = [15, 30]
@@ -52,7 +55,10 @@ def load_settings() -> Settings:
         for name in Settings.model_fields
         if os.environ.get(name.upper())
     }
-    return Settings(**overrides)  # a bad value fails at startup, not mid-demo
+    s = Settings(**overrides)  # a bad value fails at startup, not mid-demo
+    if "max_tasks_per_day" not in overrides:
+        s.max_tasks_per_day = s.offered_task_count
+    return s
 
 
 settings = load_settings()
@@ -62,3 +68,6 @@ settings = load_settings()
 DB_PATH = os.getenv("DB_PATH") or (
     "/home/data/wellbeing.db" if os.getenv("WEBSITE_SITE_NAME") else "wellbeing.db"
 )
+
+# Quest days, streaks and milestones use calendar days in this zone.
+TZ = ZoneInfo("Europe/Bucharest")

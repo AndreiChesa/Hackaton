@@ -4,14 +4,15 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth import verify_api_key
-from app.routers import config
+from app.routers import config, profile, quests
+from app.seed import seed
 from app.storage import storage
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     storage.init()
-    # Phase 5 hook: seed the demo users here.
+    seed(storage)
     yield
 
 
@@ -46,4 +47,6 @@ def ping():
 
 
 api.include_router(config.router)
+api.include_router(profile.router)
+api.include_router(quests.router)
 app.include_router(api)

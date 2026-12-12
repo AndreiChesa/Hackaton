@@ -37,6 +37,9 @@ Serverul rulează la http://127.0.0.1:8000 (documentație interactivă: http://1
 | GET    | `/api/ping` | da             | Test autentificare            |
 | GET    | `/api/config` | da           | Toate valorile configurabile  |
 
+All other routes (profile, onboarding, daily quests, missions, ...) are listed in [docs/api.md](docs/api.md).
+User routes also need `X-User-Id` (demo users: `alex`, `mama`, `radu`).
+
 Rutele protejate cer header-ul `X-API-Key`:
 
 ```bash
@@ -51,6 +54,10 @@ curl -H "X-API-Key: <cheia>" http://127.0.0.1:8000/api/ping
 pip install -r requirements-dev.txt
 python -m pytest
 ```
+
+CI runs the same tests on every push to `main`; failing tests block the deploy.
+
+Interests, location types and task templates are data in `app/catalog.json` (Romanian text): edit that file, not code.
 
 ## Environment variables
 
@@ -67,3 +74,7 @@ python -m pytest
 - Keep a single instance and the single uvicorn process below: SQLite on `/home` (a network share) supports one writer.
 - Startup command (App Service → Configuration → General settings):
   `python -m uvicorn main:app --host 0.0.0.0 --port 8000`
+
+## Demo day checklist
+
+- Don't merge to `main` right before the pitch: every merge deploys, and a schema change resets the database.

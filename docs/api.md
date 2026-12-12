@@ -38,7 +38,7 @@ a PR announces a breaking change.
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | string | Stable key: `gym`, `running`, `reading`, `coding`, `drawing`, `instrument`, `skill` (list is open decision 4, always read it from `GET /api/onboarding/options`) |
+| `id` | string | Stable key, currently `gym`, `running`, `reading`, `coding`, `drawing`, `instrument`, `skill` (open decision 4: always read the list from `GET /api/onboarding/options`) |
 | `label` | string | Romanian label |
 | `location_type` | string \| null | Key-location type its physical tasks use (`gym`, `park`, `library`); `null` = not tied to a place |
 
@@ -54,7 +54,7 @@ a PR announces a breaking change.
 | `type` | string | One of `location_types` from `GET /api/onboarding/options` |
 | `name` | string | |
 | `lat`, `lon` | number | |
-| `radius_m` | integer | Geofence radius. Optional on input, default `geofence_radius_m` from config |
+| `radius_m` | integer | Geofence radius, 10 to 2000. Optional on input, default `geofence_radius_m` from config |
 
 ```json
 { "id": "loc_1", "type": "gym", "name": "Sala de lângă casă", "lat": 44.4268, "lon": 26.1025, "radius_m": 100 }
@@ -106,16 +106,22 @@ One model for every pin and task. Map pins are styled by `type`.
 
 ### Streak
 
-`total_active_days` never decreases. How a missed day affects `current_days` is decided in phase 1
-(guide principle 1: a bad day never wipes progress).
+An **active day** is a day with at least `required_tasks_per_day` completed missions (any type).
+**Rule (decided): a missed day pauses the streak.** It neither breaks it nor adds to it, so
+`current_days` is the number of active days and never goes down. Under this rule `current_days`,
+`best_days` and `total_active_days` are always equal; the last two stay for compatibility.
+`paused` is `true` when the last active day is before yesterday (show it as "în pauză", never as lost).
+`last_active_date` is `null` before the first active day.
 
 ```json
-{ "current_days": 4, "best_days": 9, "total_active_days": 21, "last_active_date": "2026-12-11" }
+{ "current_days": 21, "best_days": 21, "total_active_days": 21, "last_active_date": "2026-12-11", "paused": false }
 ```
 
 ### Milestone
 
-`completed_days` counts active days since `started_on` and never decreases.
+`completed_days` counts active days (see Streak) since `started_on` and never decreases, e.g. "12 / 15".
+It can pass `target_days`; `reached` turns `true` at `target_days`. `started_on` is set at the first
+onboarding and kept when onboarding is edited.
 
 ```json
 { "target_days": 30, "completed_days": 21, "started_on": "2026-11-12", "reached": false }
@@ -131,7 +137,7 @@ One model for every pin and task. Map pins are styled by `type`.
   "interests": [ { "id": "gym", "label": "Sală", "location_type": "gym" } ],
   "key_locations": [ { "id": "loc_1", "type": "gym", "name": "Sala de lângă casă", "lat": 44.4268, "lon": 26.1025, "radius_m": 100 } ],
   "milestone": { "target_days": 30, "completed_days": 21, "started_on": "2026-11-12", "reached": false },
-  "streak": { "current_days": 4, "best_days": 9, "total_active_days": 21, "last_active_date": "2026-12-11" },
+  "streak": { "current_days": 21, "best_days": 21, "total_active_days": 21, "last_active_date": "2026-12-11", "paused": false },
   "points": 640,
   "mode": "demo"
 }
@@ -168,7 +174,7 @@ Why a completion did not happen (yet). Never final: the mission stays `active` a
 | `dwell_too_short` | Left the area before `min_dwell_seconds` |
 | `low_accuracy` | GPS fix too imprecise to count |
 | `invalid_timestamp` | `recorded_at` in the future or too old |
-| `daily_limit_reached` | `max_tasks_per_day` already reached today (only when a cap is set) |
+| `daily_limit_reached` | `max_tasks_per_day` personal (`daily` + `comfort_zone`) completions already reached today. Co-op quests never count |
 
 ```json
 { "code": "dwell_too_short", "message": "Mai stai puțin acolo și misiunea se bifează singură." }
@@ -197,14 +203,16 @@ Result of a location event batch or a completion attempt for one mission.
 
 ### DailyQuests
 
+`completed_today` counts today's personal (`daily` + `comfort_zone`) completions, the ones `max_per_day` caps.
+
 ```json
 {
   "date": "2026-12-12",
   "missions": [ /* Mission x offered_task_count, exactly one of type comfort_zone */ ],
   "required_per_day": 1,
-  "max_per_day": null,
+  "max_per_day": 3,
   "completed_today": 0,
-  "streak": { "current_days": 4, "best_days": 9, "total_active_days": 21, "last_active_date": "2026-12-11" }
+  "streak": { "current_days": 21, "best_days": 21, "total_active_days": 21, "last_active_date": "2026-12-11", "paused": false }
 }
 ```
 
@@ -292,7 +300,7 @@ Errors: `401`.
 | `daily_pool_size` | 8 | Tasks generated per day |
 | `offered_task_count` | 3 | Tasks offered to the user per day |
 | `required_tasks_per_day` | 1 | Completed tasks that count the day as active |
-| `max_tasks_per_day` | null | Cap on completed tasks per day; `null` = no cap (open decision 2) |
+| `max_tasks_per_day` | = `offered_task_count` | Cap on personal (`daily` + `comfort_zone`) completions per day; co-op quests never count. Env `MAX_TASKS_PER_DAY=null` = no cap |
 | `base_task_points` | 10 | Points for a normal task |
 | `comfort_zone_bonus_points` | 20 | Extra points for the comfort-zone task |
 | `milestone_options_days` | [15, 30] | First milestone choices at onboarding |
@@ -312,7 +320,7 @@ curl -H "X-API-Key: $API_KEY" $BASE/api/config
 ```
 
 ```json
-{ "daily_pool_size": 8, "offered_task_count": 3, "required_tasks_per_day": 1, "max_tasks_per_day": null,
+{ "daily_pool_size": 8, "offered_task_count": 3, "required_tasks_per_day": 1, "max_tasks_per_day": 3,
   "base_task_points": 10, "comfort_zone_bonus_points": 20, "milestone_options_days": [15, 30],
   "geofence_radius_m": 100, "min_dwell_seconds": 300, "max_speed_kmh_visit": 150.0, "max_speed_kmh_walk": 9.0,
   "max_speed_kmh_run": 25.0, "max_speed_kmh_cycle": 45.0, "risk_continuous_minutes": 20,
@@ -321,7 +329,7 @@ curl -H "X-API-Key: $API_KEY" $BASE/api/config
 
 ### Users and onboarding
 
-#### `GET /api/users` · planned (phase 1)
+#### `GET /api/users` · live
 
 Demo users, for the Demo Switcher and the web page's sender picker. No `X-User-Id`.
 Response `200`: `{"users": [UserRef]}`. Errors: `401`.
@@ -330,25 +338,25 @@ Response `200`: `{"users": [UserRef]}`. Errors: `401`.
 { "users": [ { "id": "alex", "display_name": "Alex" }, { "id": "mama", "display_name": "Mama" }, { "id": "radu", "display_name": "Radu" } ] }
 ```
 
-#### `GET /api/onboarding/options` · planned (phase 1)
+#### `GET /api/onboarding/options` · live
 
 What onboarding offers (open decision 4: data on the server, not in the app). Milestone choices
 are `milestone_options_days` in config. Response `200`:
 
 ```json
 {
-  "interests": [ { "id": "gym", "label": "Sală", "location_type": "gym" }, { "id": "reading", "label": "Citit", "location_type": "library" } ],
+  "interests": [ { "id": "gym", "label": "Sală", "location_type": "gym" }, { "id": "reading", "label": "Citit", "location_type": "library" }, "..." ],
   "location_types": [ { "id": "gym", "label": "Sală" }, { "id": "park", "label": "Parc" }, { "id": "library", "label": "Bibliotecă" } ]
 }
 ```
 
 Errors: `401`.
 
-#### `GET /api/me` · planned (phase 1) · user
+#### `GET /api/me` · live · user
 
 Response `200`: User. Errors: `401`, `400 unknown_user`.
 
-#### `PUT /api/me/onboarding` · planned (phase 1) · user
+#### `PUT /api/me/onboarding` · live · user
 
 Sets (replaces) interests, key locations and the first milestone. Can be called again to edit.
 
@@ -363,30 +371,36 @@ Request:
 }
 ```
 
-`display_name` and `radius_m` are optional. Response `200`: User.
+`display_name` (1 to 40 chars) and `radius_m` are optional. `interest_ids`: 1 to 20, `key_locations`: up to 20.
+Physical tasks of an interest are only offered when the user has a key location of that interest's `location_type`.
+Today's offer, once generated, stays as it is: changed interests show up from the next day.
+Response `200`: User.
 Errors: `401`, `400 unknown_user`, `400 invalid_choice` (unknown interest, location type or
-milestone value), `422` (bad coordinates or types).
+milestone value), `422` (bad coordinates, lengths or types).
 
 ### Daily quests
 
-#### `GET /api/quests/today` · planned (phase 1) · user
+#### `GET /api/quests/today` · live · user
 
-Today's offer. Generated on the first call of the day; the same user on the same day always
-gets the same offer, so the app can refetch freely. Response `200`: DailyQuests.
-Errors: `401`, `400 unknown_user`.
+Today's offer: `offered_task_count` missions picked from a pool of `daily_pool_size`, exactly one of
+them `comfort_zone`. Generated on the first call of the day; the same user on the same day always
+gets the same offer, so the app can refetch freely. The user may complete all of them.
+Response `200`: DailyQuests.
+Errors: `401`, `400 unknown_user`, `409 not_onboarded`.
 
-#### `POST /api/quests/today/select` · planned (phase 1) · user
+#### `POST /api/quests/today/select` · live · user
 
 Chooses one offered mission (it becomes `active` and appears on the map). Call again to choose more.
 
 Request: `{"mission_id": "m_20261212_alex_2"}` · Response `200`: DailyQuests.
-Errors: `401`, `400 unknown_user`, `404 mission_not_found`, `409 mission_not_offered` (not in today's offer, or already active/completed).
+Errors: `401`, `400 unknown_user`, `409 not_onboarded`, `404 mission_not_found`, `409 mission_not_offered` (not in today's offer, or already active/completed).
 
 ### Missions and location
 
-#### `GET /api/missions` · planned (phase 1) · user
+#### `GET /api/missions` · live · user
 
-Everything for the map: today's `daily` and `comfort_zone` missions plus `coop` missions.
+Everything for the map: today's `daily` and `comfort_zone` missions (generated if needed, like
+`GET /api/quests/today`) plus `coop` missions. Not onboarded: only `coop` missions.
 Query: `status` (optional, repeatable: `offered`, `active`, `completed`; default `offered` + `active`).
 Response `200`: `{"missions": [Mission]}`. Errors: `401`, `400 unknown_user`.
 
@@ -417,15 +431,18 @@ this batch touched (empty list when nothing is nearby).
 
 Errors: `401`, `400 unknown_user`, `422` (coordinates out of range, empty or oversized batch).
 
-#### `POST /api/missions/{mission_id}/complete` · planned (phase 1) · user
+#### `POST /api/missions/{mission_id}/complete` · live · user
 
-Completes a `self_report` mission (any type, including `coop`). No body.
+Completes a non-physical (`self_report`) mission (any type, including `coop`). No body. The mission must be
+`active` (selected or accepted); `daily` / `comfort_zone` missions only on their own day.
+Physical (`gps`) missions are refused: they complete only through `POST /api/location-events` or the demo
+`POST /api/demo/simulate-arrival`.
 Response `200`: MissionProgress with `status` `completed`, or `rejected` with `daily_limit_reached`.
-Errors: `401`, `400 unknown_user`, `404 mission_not_found`, `409 mission_not_active`, `409 gps_required` (a `gps` mission; it completes through location events).
+Errors: `401`, `400 unknown_user`, `404 mission_not_found`, `409 mission_not_active`, `409 gps_required`.
 
 ```json
 { "mission_id": "m_20261212_alex_1", "status": "completed", "dwell_seconds": 0, "required_dwell_seconds": 0, "reason": null,
-  "points_awarded": 10, "streak": { "current_days": 5, "best_days": 9, "total_active_days": 22, "last_active_date": "2026-12-12" },
+  "points_awarded": 10, "streak": { "current_days": 22, "best_days": 22, "total_active_days": 22, "last_active_date": "2026-12-12", "paused": false },
   "milestone": { "target_days": 30, "completed_days": 22, "started_on": "2026-11-12", "reached": false }, "friendship": null }
 ```
 
@@ -519,7 +536,7 @@ Query: `days` (default 7, 1 to 30). Response `200`:
   "period_end": "2026-12-12",
   "missions_completed": 5,
   "points_earned": 80,
-  "streak": { "current_days": 5, "best_days": 9, "total_active_days": 22, "last_active_date": "2026-12-12" },
+  "streak": { "current_days": 22, "best_days": 22, "total_active_days": 22, "last_active_date": "2026-12-12", "paused": false },
   "milestone": { "target_days": 30, "completed_days": 22, "started_on": "2026-11-12", "reached": false },
   "time_reclaimed": { /* TimeReclaimed */ }
 }
