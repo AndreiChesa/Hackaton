@@ -138,6 +138,7 @@ def test_request_limits_accept_the_edges(client, body):
 
 def test_requires_api_key(client):
     assert client.post("/api/suggestions", json=BODY).status_code == 401
+    assert client.post("/api/suggestions", headers={"X-API-Key": "wrong"}, json=BODY).status_code == 401
 
 
 def test_sample_loads_through_the_response_model():
